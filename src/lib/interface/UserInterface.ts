@@ -9,6 +9,7 @@ export interface IUser {
     provider?: Provider;
     gender?: Gender;
     phoneNumber?: string;
+    profileImage?: string;
     isVerified?: boolean;
     isDeleted?: boolean;
     twoStepVerification?: boolean;

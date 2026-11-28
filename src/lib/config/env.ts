@@ -11,11 +11,11 @@ const schema = z.object({
   MAILJET_FROM_NAME: z.string().optional(),
   MAILJET_FROM_EMAIL: z.string().email().optional(),
 
-  // MAIL
+  // Mail configuration
   MAIL_FROM_EMAIL: z.string().email().default("test@example.com"),
   MAIL_FROM_NAME: z.string().default("Social Media App"),
 
-  // NODEMAILER
+  // Nodemailer SMTP configuration
   EMAIL_USER: z.string().optional(),
   PASSWORD_USER: z.string().optional(),
   NODEMAILER_HOST: z.string().default("smtp.gmail.com"),
@@ -24,23 +24,23 @@ const schema = z.object({
   NODEMAILER_AUTH_USER: z.string().default(""),
   NODEMAILER_AUTH_PASS: z.string().default(""),
 
-  // JWT
+  // JWT authentication configuration
   JWT_SECRET: z.string().default("default_jwt_secret_key_at_least_32_characters"),
   JWT_ACCESS_SECRET: z.string().default(""),
   JWT_REFRESH_SECRET: z.string().default(""),
   JWT_EXPIRES_IN: z.string().default("15m"),
   JWT_REFRESH_EXPIRES_IN: z.string().default("7d"),
 
-  // REDIS
+  // Redis connection configuration
   user: z.string().default(""),
   HOST_REDIS: z.string().default("127.0.0.1"),
   REDIS_PORT: z.string().regex(/^\d+$/).default("6379"),
   password: z.string().default(""),
 
-  // GOOGLE
+  // Google OAuth configuration
   GOOGLE_CLIENT_ID: z.string().default("mock-google-client-id"),
 
-  // AWS S3
+  // AWS S3 storage configuration
   AWS_ACCESS_KEY_ID: z.string().default(""),
   AWS_SECRET_ACCESS_KEY: z.string().default(""),
   AWS_REGION: z.string().default("eu-central-1"),

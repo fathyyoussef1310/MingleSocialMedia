@@ -1,5 +1,4 @@
-
-import { Model } from "mongoose";
+import { Model, QueryOptions, UpdateQuery } from "mongoose";
 
 export abstract class AbstractRepository<T> {
     constructor(protected readonly model: Model<T>) {}
@@ -8,8 +7,16 @@ export abstract class AbstractRepository<T> {
         return this.model.create(user as any);
     }
 
-    async updateUser(filter: any, newData: any, options?: any) {
-        return this.model.findOneAndUpdate(filter, newData, options);
+    async updateUser(
+        filter: any,
+        newData: UpdateQuery<T>,
+        options?: QueryOptions<T>
+    ) {
+        return this.model.findOneAndUpdate(
+            filter,
+            newData,
+            options
+        );
     }
 
     async deleteUser(filter: any) {

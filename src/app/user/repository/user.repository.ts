@@ -3,6 +3,8 @@ import { User, userDocument } from "../../../lib/models/user.model";
 import { AbstractRepository } from "../../abstract";
 import { IUser } from "../../../lib/interface/UserInterface";
 import { Types } from "mongoose";
+import {injectable} from "tsyringe";
+@injectable()
 export class UserRepository extends AbstractRepository<IUser> {
     constructor() {
         super(User);
@@ -19,10 +21,17 @@ export class UserRepository extends AbstractRepository<IUser> {
     async findUserById(id: string | Types.ObjectId): Promise<userDocument | null> {
         return User.findById(id);
     }
+
+    async updateUserById(
+        id: string | Types.ObjectId, updateData: Partial<IUser>
+    ): Promise<userDocument | null> {
+        return User.findByIdAndUpdate(
+            id,
+            updateData,
+            { new: true, runValidators: true }
+        );
+    }
     async findVerifiedUsers(): Promise<userDocument[]> {
         return User.find({ isVerified: true });
     }
 }
-
-export const userRepository = new UserRepository();
-export default userRepository;

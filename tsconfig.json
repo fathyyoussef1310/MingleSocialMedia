@@ -1,25 +1,14 @@
 {
-  // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
-
      "rootDir": "./src",
      "outDir": "./dist",
-
     "module": "nodenext",
-
     "target": "esnext",
-
-    "types": ["node"],
-
+    "types": ["node" , "multer"],
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
-
-    // Stricter Typechecking Options
-    "noUncheckedIndexedAccess": true,
-
     "exactOptionalPropertyTypes": true,
-    // Recommended Options
     "strict": true,
     "skipDefaultLibCheck": true,
     "jsx": "react-jsx",
@@ -27,7 +16,9 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   },
   "include": [
     "src"

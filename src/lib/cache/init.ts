@@ -1,11 +1,4 @@
-/**
- * Used by:
- * - `src/app/auth/service/auth.service.ts`: For OTP storage and rate limiting.
- * - `src/lib/cache/withCache.ts`: For HTTP route response caching.
- *
- * Application Flow:
- * Application starts -> `init.ts` connects to Redis server -> `cacheProvider` exported for use.
- */
+// Initializes and exports the shared Redis cache provider instance.
 import { RedisCacheProvider } from "../../pkg/cache/redis";
 import { config } from "../config/env";
 export const cacheProvider = new RedisCacheProvider({

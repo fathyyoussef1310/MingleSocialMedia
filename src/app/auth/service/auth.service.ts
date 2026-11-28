@@ -18,12 +18,16 @@ import { generateOtpEmail } from "../../../lib/utils/otp.generator";
 import { comparePassword, hashPassword } from "../../../lib/utils/hashPas";
 import { verifyGoogleToken } from "../../../lib/utils/googleauth";
 import { Otp, OtpDocument } from "../../../lib/models/otp.model";
-import { UserRepository, userRepository as defaultUserRepo } from "../../user/repository/user.repository";
 import { OtpRepository, otpRepository as defaultOtpRepo } from "../repository/otp.repository";
 import { RefreshTokenRepository, refreshTokenRepository as defaultRefreshRepo } from "../repository/refreshToken.repository";
 import { TokenService, tokenService as defaultTokenService } from "./token.service";
 import { Provider } from "../../../lib/enum/enum";
-
+import {inject, injectable} from "tsyringe";
+import {Tokens} from "../../../lib/di/tokens";
+import {UserRepository} from "../../user/repository/user.repository";
+import RedisCacheProvider from "../../../pkg/cache/redis";
+import {NodeMailerProvider} from "../../../pkg/email/nodeMailer";
+@injectable()
 export class AuthServices {
     private readonly MAX_LOGIN_TRIES = 5;
     private readonly BAN_TTL_MS = toMins(15, "minutes");
@@ -31,20 +35,13 @@ export class AuthServices {
     private readonly OTP_TTL_MS = toMins(5, "minutes");
     private readonly OTP_CACHE_PREFIX = "OTP:";
 
-    /**
-     * Constructor with Dependency Injection
-     *
-     * Injects all required repositories, mailers, caches, and token helpers.
-     * Every parameter has a default fallback to the production singleton instance,
-     * allowing zero-config instantiation in production and easy mocking in unit tests.
-     */
     constructor(
-        private readonly userRepository: UserRepository = defaultUserRepo,
-        private readonly mailProvider: MailProvider = mailJetProvider,
-        private readonly otpRepo: OtpRepository = defaultOtpRepo,
-        private readonly refreshTokenRepo: RefreshTokenRepository = defaultRefreshRepo,
-        private readonly tokenService: TokenService = defaultTokenService,
-        private readonly cache: ICacheProvider = cacheProvider
+        @inject(Tokens.UserRepository) private readonly userRepository:UserRepository,
+        @inject(Tokens.NodeMailerProvider)private readonly mailProvider:NodeMailerProvider,
+        @inject(Tokens.OtpRepository) private readonly otpRepo: OtpRepository = defaultOtpRepo,
+        @inject(Tokens.RefreshTokenRepository) private readonly refreshTokenRepo: RefreshTokenRepository = defaultRefreshRepo,
+        @inject(Tokens.TokenService) private readonly tokenService: TokenService = defaultTokenService,
+        @inject(Tokens.CacheProvider) private readonly cache:RedisCacheProvider,
     ) {}
     private TRIES_KEY(email: string) {
         return `login_tries:${email}`;
@@ -93,16 +90,6 @@ export class AuthServices {
 
         return code;
     }
-
-    /**
-     * Validates an incoming OTP code and immediately consumes it.
-     *
-     * Replay Attack Protection:
-     * Once verified, the OTP is deleted from both Redis and MongoDB to prevent reuse.
-     *
-     * @param email - User email address
-     * @param code - The OTP code provided by the user
-     */
     public async validateAndConsumeOtp(email: string, code: string): Promise<void> {
         let stored = await this.cache.get(`${this.OTP_CACHE_PREFIX}${email}`);
         if (!stored) {
@@ -115,12 +102,10 @@ export class AuthServices {
             stored = otpDoc.code;
         }
 
-        // 3. Compare submitted code with stored code
         if (String(stored) !== String(code)) {
             throw new AppError("Invalid OTP code!", 400);
         }
 
-        // 4. Consume OTP: Delete from both storage layers immediately
         await Promise.all([
             this.cache.del(`${this.OTP_CACHE_PREFIX}${email}`),
             this.otpRepo.deleteOtp(email),
@@ -152,8 +137,6 @@ export class AuthServices {
         return this.toPublicUser(updated);
     }
 
-    // Authentication Operations
-
     async register(userData: RegisterDto) {
         const hashedPassword = await hashPassword(userData.password);
         try {
@@ -168,10 +151,8 @@ export class AuthServices {
                 throw new AppError("Failed to create user", 400);
             }
 
-            // Create and store verification OTP
             const code = await this.createAndStoreOtp(user.email);
 
-            // Send verification email via configured mail provider
             await this.mailProvider.sendEmail(
                 user.email,
                 "Verification Code",
@@ -180,7 +161,6 @@ export class AuthServices {
 
             return this.toPublicUser(user);
         } catch (err: any) {
-            // MongoDB duplicate key error code 11000 indicates the email is already registered
             if (err.code === 11000) {
                 throw new AppError("Email already exists", 409);
             }
@@ -198,12 +178,10 @@ export class AuthServices {
 
         const user = await this.requireUserByEmail(email);
 
-        // Prevent redundant verification
         if (user.isVerified) {
             throw new AppError("This email is already verified!", 409);
         }
 
-        // Validate OTP and set isVerified to true
         return this.verifyOtpAndUpdateUser(email, code, { isVerified: true });
     }
     async verifyUser(userData: VerifyEmailDto) {
@@ -337,8 +315,6 @@ async enable2Verification(email: string, code: string) {
         let email: string;
         let code: string;
         let newPassword: string;
-
-        // Normalize polymorphic arguments
         if (typeof emailOrDto === "object") {
             email = emailOrDto.email;
             code = emailOrDto.code || emailOrDto.otp || "";
@@ -352,12 +328,8 @@ async enable2Verification(email: string, code: string) {
         if (!email || !code || !newPassword) {
             throw new AppError("Email, code, and new password are required", 400);
         }
-
-        // Verify user exists and consume OTP
         const user = await this.requireUserByEmail(email);
         await this.validateAndConsumeOtp(email, code);
-
-        // Hash new password and update database
         const hashedPassword = await hashPassword(newPassword);
         const updatedUser = await this.userRepository.updateUserByEmail(email, {
             password: hashedPassword,
@@ -366,8 +338,6 @@ async enable2Verification(email: string, code: string) {
         if (!updatedUser) {
             throw new AppError("Failed to update password", 400);
         }
-
-        // Invalidate all active sessions for this user
         await this.refreshTokenRepo.revokeAllForUser((updatedUser as any)._id || (updatedUser as any).id);
 
         return this.toPublicUser(updatedUser);
@@ -394,19 +364,12 @@ async enable2Verification(email: string, code: string) {
         if (!user) {
             throw new AppError("User not found", 401);
         }
-
-        // 5. Atomically revoke current token
         const revoked = await this.refreshTokenRepo.revokeIfActive(stored._id);
         if (!revoked) {
             await this.refreshTokenRepo.revokeFamily(stored.family);
             throw new AppError("Token reuse detected", 401);
         }
 
-        // 6. Issue new rotated pair sharing the same family UUID
         return this.issuePair(user, stored.family);
     }
 }
-
-export const authService = new AuthServices();
-export const AuthService = authService;
-export default authService;

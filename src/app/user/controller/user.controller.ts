@@ -1,28 +1,55 @@
-/**
- * USER CONTROLLER (SCAFFOLD STUB)
- *
- * Responsibility:
- * Presentation layer controller reserved for handling user profile management endpoints.
- *
- * Why does this file exist?
- * Prepared as part of the modular project architecture (planned in `Docs/requirments.md`).
- * When implemented, it will handle endpoints such as:
- * - GET /api/users/me (Fetch current authenticated user profile)
- * - PATCH /api/users/me (Update bio, phone, gender, username)
- * - GET /api/users/:userId (View public user profile)
- * - DELETE /api/users/me (Soft-delete or deactivate account)
- *
- * Architecture:
- * Presentation Layer / HTTP Controller (User Module).
- *
- * Status:
- * Architectural placeholder awaiting profile API implementation.
- */
-
+import { RequestHandler } from "express";
+import {UserService } from "../service/user.service";
+import { AppError } from "../../../lib/error/AppError";
+import {inject, injectable} from "tsyringe";
+import {Tokens} from "../../../lib/di/tokens";
+@injectable()
 export class UserController {
-    // Profile handler methods (e.g. getProfile, updateProfile, deactivateAccount) will be implemented here
+    constructor(@inject(Tokens.UserService)private readonly userService: UserService) {}
+    uploadProfileImage: RequestHandler = async (req, res, next) => {
+        try {
+            if (!req.file) throw new AppError("No image uploaded", 400);
+
+            const userId = req.user?.sub;
+            if (!userId) throw new AppError("Unauthorized", 401);
+
+            const profileImage = await this.userService.uploadProfileImage(req.file, userId);
+            res.status(200).json({
+                success: true,
+                message: "Profile image uploaded successfully",
+                data: { profileImage },
+            });
+        } catch (e) {
+            next(e);
+        }
+    };
+
+    generatePreSignedUrl: RequestHandler = async (req, res, next) => {
+        try {
+            const userId = req.user?.sub;
+            if (!userId) {
+                throw new AppError("Unauthorized", 401);
+            }
+            const { fileName, contentType } = req.body || {};
+            if (!fileName || !contentType) {
+                throw new AppError("fileName and contentType are required", 400);
+            }
+            const { url, key } = await this.userService.uploadPreSignedUrl(
+                {
+                    mimetype: contentType,
+                    originalname: fileName,
+                },
+                userId
+            );
+
+            res.status(200).json({
+                message: "Ok",
+                body: url,
+                key,
+            });
+        } catch (e) {
+            next(e);
+        }
+    };
+
 }
-
-export const userController = new UserController();
-export default userController;
-

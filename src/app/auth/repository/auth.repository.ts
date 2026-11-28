@@ -1,7 +1,4 @@
-
-import { UserRepository, userRepository } from "../../user/repository/user.repository";
-
+import { UserRepository } from "../../user/repository/user.repository";
+import {injectable} from "tsyringe";
+@injectable()
 export class AuthRepository extends UserRepository {}
-
-export const authRepository = new AuthRepository();
-export default authRepository;

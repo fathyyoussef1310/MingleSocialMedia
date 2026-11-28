@@ -1,6 +1,11 @@
 
+import { inject, injectable } from "tsyringe";
+import { Tokens } from "../../lib/di/tokens";
+import { PostService } from "./post.service";
+
+@injectable()
 export class PostController {
-    // Methods (e.g. createPost, getFeed, getPostById, updatePost, deletePost) will be implemented here
+    constructor(@inject(Tokens.PostService) private readonly postService?: PostService) {}
 }
 
 export const postController = new PostController();

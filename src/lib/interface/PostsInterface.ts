@@ -1,50 +1,28 @@
-/**
- * POST ENTITY INTERFACE
- *
- * Responsibility:
- * Defines the compile-time TypeScript type contract for the Post domain model.
- *
- * Why does this file exist?
- * To ensure type safety across the application whenever post documents are created, updated,
- * or queried. By typing `Schema<IPost>` in Mongoose and `AbstractRepository<IPost>` in repositories,
- * TypeScript enforces that all post properties match this structure.
- *
- * Architecture:
- * Domain / Shared Interface Layer.
- *
- * Dependencies:
- * - `mongoose.Types`: For the MongoDB `ObjectId` reference to the author user.
- *
- * Used by:
- * - `src/lib/models/post.model.ts`: In the Mongoose Post schema definition.
- * - `src/app/posts/post.repository.ts`: In the PostRepository generic type parameter.
- */
+// TypeScript interface contract defining the Post domain entity structure.
 
-// Import Mongoose Types to reference MongoDB ObjectIds
+// Mongoose Types reference for MongoDB ObjectIds.
 import { Types } from "mongoose";
 
-/**
- * Interface representing a user-created Post.
- */
+// Domain model representing a user post.
 export interface IPost {
-    /** The main text body of the post */
+    // Post body content.
     content: string | String;
 
-    /** The headline title of the post */
+    // Post title.
     title: string | String;
 
-    /** Optional custom numeric or string identifier */
+    // Optional identifier.
     id?: number | Number | string;
 
-    /** Foreign key reference to the User who created this post */
+    // User ID referencing post author.
     userId: Types.ObjectId;
 
-    /** Total count of comments posted under this article */
+    // Total count of comments.
     commentsCount?: number | Number;
 
-    /** Total count of reactions (likes, loves) on this post */
+    // Total count of reactions.
     reactionsCount?: number | Number;
 
-    /** Privacy flag controlling whether other users can post comments */
+    // Privacy toggle allowing or disabling comments.
     allowComments?: boolean | Boolean;
 }

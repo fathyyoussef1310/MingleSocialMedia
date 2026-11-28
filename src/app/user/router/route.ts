@@ -1,25 +1,16 @@
-/**
- * USER ROUTER (SCAFFOLD STUB)
- *
- * Responsibility:
- * Routing layer reserved for registering HTTP endpoints for the User profile module.
- *
- * Why does this file exist?
- * Prepared as part of the modular project architecture. When mounted in `src/routes.ts`,
- * it will direct requests under `/api/users` to the `UserController`.
- *
- * Architecture:
- * Routing Layer (User Module).
- *
- * Status:
- * Architectural placeholder awaiting endpoint mounting.
- */
-
 import { Router } from "express";
+import authGuard from "../../../lib/auth/authGuard";
+import { multerUploadSingle } from "../../../lib/media/Multer";
+import container from "../../../lib/di/container";
+import {Tokens} from "../../../lib/di/tokens";
+import {UserController} from "../controller/user.controller";
 
-const router = Router();
 
-// Endpoint declarations (e.g. router.get("/me", userController.getProfile)) will be mounted here
+const userController = container.resolve<UserController>(Tokens.UserController)
+const userRouter = Router();
 
-export default router;
+userRouter.post("/me/profile-image", authGuard, multerUploadSingle("image"), userController.uploadProfileImage);
+userRouter.post("/me/get-PresignedUrl",authGuard,userController.generatePreSignedUrl)
 
+
+export default userRouter;

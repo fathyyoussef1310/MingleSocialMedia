@@ -1,6 +1,6 @@
 import { HydratedDocument, model, Schema } from "mongoose";
 
-// Import Enums for allowed Genders and Providers (Local vs Google)
+// Domain enums for user providers and gender classifications.
 import { Gender, Provider } from "../enum/enum";
 import { IUser } from "../interface/UserInterface";
 
@@ -8,14 +8,14 @@ export type userDocument = HydratedDocument<IUser>;
 
 const schema = new Schema<IUser>(
     {
-        // Display username (trimmed of leading/trailing whitespace)
+        // Display username.
         userName: {
             type: String,
             required: true,
             trim: true,
         },
 
-        // Unique email address used for login and notifications
+        // Unique email address used for authentication.
         email: {
             type: String,
             required: true,
@@ -23,7 +23,7 @@ const schema = new Schema<IUser>(
             minLength: 5,
             trim: true,
             toLowerCase: true,
-            unique: true, // Creates a unique MongoDB B-Tree index
+            unique: true, // Unique index constraint in MongoDB.
         },
         password: {
             type: String,
@@ -62,6 +62,11 @@ const schema = new Schema<IUser>(
         twoStepVerification: {
             type: Boolean,
             default: false,
+        },
+
+        profileImage: {
+            type: String,
+            default: "",
         },
 
         role: {

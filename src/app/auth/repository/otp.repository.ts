@@ -1,5 +1,7 @@
 import { Otp, OtpDocument } from "../../../lib/models/otp.model";
+import { injectable } from "tsyringe";
 
+@injectable()
 export class OtpRepository {
     getOtpByEmail = async (email: string): Promise<OtpDocument | null> => {
         
