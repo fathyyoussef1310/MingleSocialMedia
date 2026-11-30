@@ -35,7 +35,7 @@ graph TD
     
     subgraph Routing_and_Control ["Routing & Controller Layer"]
         Server --> Routes["Global Router (src/routes.ts)"]
-        Routes --> AuthRoutes["Auth Router (src/app/auth/router/route.ts)"]
+        Routes --> AuthRoutes["Auth Router (src/app/auth/router/Posts.Users.auth.router.ts)"]
         AuthRoutes --> AuthController["Auth Controller (src/app/auth/controller/auth.controller.ts)"]
     end
 

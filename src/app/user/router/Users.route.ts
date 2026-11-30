@@ -1,5 +1,5 @@
 import { Router } from "express";
-import authGuard from "../../../lib/auth/authGuard";
+import authGuard from "../../../lib/Middleware/authGuard";
 import { multerUploadSingle } from "../../../lib/media/Multer";
 import container from "../../../lib/di/container";
 import {Tokens} from "../../../lib/di/tokens";

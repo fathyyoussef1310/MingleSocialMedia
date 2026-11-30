@@ -22,7 +22,7 @@ import { s3CloudProvider } from "../cloud/init";
 import { mailJetProvider, nodeMailerProvider } from "../email/initEmail";
 import { logger } from "../../pkg/logger/logger";
 
-
+//Services
 container.registerSingleton(Tokens.UserService, UserService);
 container.registerSingleton(Tokens.AuthService, AuthServices);
 container.registerSingleton(Tokens.TokenService, TokenService);
@@ -30,13 +30,13 @@ container.registerSingleton(Tokens.TokensSurface, TokenService);
 container.registerSingleton(Tokens.PostService, PostService);
 container.registerSingleton(Tokens.CommentsService, CommentsService);
 
-
+////Controllers
 container.registerSingleton(Tokens.UserController, UserController);
 container.registerSingleton(Tokens.AuthController, AuthController);
 container.registerSingleton(Tokens.PostController, PostController);
 container.registerSingleton(Tokens.CommentsController, CommentsController);
 
-
+////Repositories
 container.registerSingleton(Tokens.UserRepository, UserRepository);
 container.registerSingleton(Tokens.AuthRepository, AuthRepository);
 container.registerSingleton(Tokens.OtpRepository, OtpRepository);
@@ -44,7 +44,7 @@ container.registerSingleton(Tokens.RefreshTokenRepository, RefreshTokenRepositor
 container.registerSingleton(Tokens.PostRepository, PostRepository);
 container.registerSingleton(Tokens.CommentsRepository, CommentsRepository);
 
-
+/////Providers
 container.registerInstance(Tokens.CloudProvider, s3CloudProvider);
 container.registerInstance(Tokens.CacheProvider, cacheProvider);
 container.registerInstance(Tokens.NodeMailerProvider, nodeMailerProvider);

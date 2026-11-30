@@ -21,7 +21,6 @@ export const globalErrorHandler: ErrorRequestHandler = (
         return;
     }
 
-    // Hide internal error details for unexpected non-operational errors.
     const message = err.message || "Internal Server Error";
     res.status(statusCode).json({
         status: "error",

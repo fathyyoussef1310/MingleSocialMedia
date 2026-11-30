@@ -1,4 +1,3 @@
-// Verifies Google OAuth2 ID tokens against Google public certificates.
 import { OAuth2Client, TokenPayload } from "google-auth-library";
 import { AppError } from "../error/AppError";
 import { config } from "../config/env";

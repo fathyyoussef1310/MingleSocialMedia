@@ -46,7 +46,7 @@ export class AuthServices {
     private TRIES_KEY(email: string) {
         return `login_tries:${email}`;
     }
- private BAN_KEY(email: string) {
+    private BAN_KEY(email: string) {
         return `login_banned:${email}`;
     }
 
@@ -76,7 +76,7 @@ export class AuthServices {
     public async createAndStoreOtp(email: string): Promise<string> {
         const code = generateOtpEmail();
         await this.otpRepo.deleteOtp(email);
-      await this.cache.del(`${this.OTP_CACHE_PREFIX}${email}`);
+        await this.cache.del(`${this.OTP_CACHE_PREFIX}${email}`);
         await Otp.create({
             code,
             email,
@@ -184,10 +184,7 @@ export class AuthServices {
 
         return this.verifyOtpAndUpdateUser(email, code, { isVerified: true });
     }
-    async verifyUser(userData: VerifyEmailDto) {
-        return this.verifyAccount(userData);
-    }
-async enable2Verification(email: string, code: string) {
+    async enable2Verification(email: string, code: string) {
         return this.verifyOtpAndUpdateUser(email, code, { twoStepVerification: true });
     }
 

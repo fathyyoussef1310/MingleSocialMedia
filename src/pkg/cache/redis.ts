@@ -3,13 +3,12 @@ import { ICacheProvider } from "./cacheInterface";
 export class RedisCacheProvider implements ICacheProvider {
     client: Redis;
     constructor(config: { host: string; port: string | number; user?: any; password?: any }) {
-        // Initialize the ioredis client with production-ready options
         this.client = new Redis({
             host: config.host,
             port: typeof config.port === "string" ? parseInt(config.port, 10) : config.port,
             password: config.password || undefined,
-            lazyConnect: true, // Connect explicitly rather than blocking on instantiation
-            maxRetriesPerRequest: 3, // Prevent indefinitely queued commands on connection loss
+            lazyConnect: true,
+            maxRetriesPerRequest: 3,
         });
         this.client.connect().catch((err: Error) => {
             console.error("[RedisCacheProvider] Connection error:", err);

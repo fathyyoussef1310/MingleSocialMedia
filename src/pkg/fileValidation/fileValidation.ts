@@ -1,4 +1,3 @@
-// Validates uploaded file MIME types using magic bytes inspection.
 import fs from "fs";
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../../lib/error/AppError";

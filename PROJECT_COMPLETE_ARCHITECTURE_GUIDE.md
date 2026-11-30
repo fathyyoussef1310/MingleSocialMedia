@@ -121,7 +121,7 @@ B:\Social_Media_App
 │   │   │   │   ├── otp.repository.ts          # OTP code queries and persistence
 │   │   │   │   └── refreshToken.repository.ts # Refresh token queries, revocation, family lookups
 │   │   │   ├── router/
-│   │   │   │   └── route.ts                   # Auth endpoint declarations (/api/v1/auth)
+│   │   │   │   └── Posts.Users.auth.router.ts                   # Auth endpoint declarations (/api/v1/auth)
 │   │   │   └── service/
 │   │   │       ├── auth.service.ts            # Core authentication business logic & orchestrations
 │   │   │       └── token.service.ts           # JWT generation, verification, Refresh Token Rotation
@@ -131,21 +131,21 @@ B:\Social_Media_App
 │   │   │   ├── repository/
 │   │   │   │   └── comments.repository.ts     # Comment data access layer
 │   │   │   ├── router/
-│   │   │   │   └── route.ts                   # Comment endpoint routing
+│   │   │   │   └── Posts.Users.auth.router.ts                   # Comment endpoint routing
 │   │   │   └── services/
 │   │   │       └── comments.service.ts        # Comment business logic
 │   │   ├── posts/                             # Posts Domain Module
 │   │   │   ├── post.controller.ts             # Post HTTP endpoints
 │   │   │   ├── post.repository.ts             # Post data access layer extending AbstractRepository
 │   │   │   ├── post.service.ts                # Post business logic and reactions
-│   │   │   └── route.ts                       # Post endpoint routing (/api/v1/posts)
+│   │   │   └── Posts.Users.auth.router.ts                       # Post endpoint routing (/api/v1/posts)
 │   │   └── user/                              # User Profile Domain Module
 │   │       ├── controller/
 │   │       │   └── user.controller.ts         # User profile HTTP controller
 │   │       ├── repository/
 │   │       │   └── user.repository.ts         # User database operations
 │   │       ├── router/
-│   │       │   └── route.ts                   # User profile routing (/api/v1/user)
+│   │       │   └── Posts.Users.auth.router.ts                   # User profile routing (/api/v1/user)
 │   │       └── service/
 │   │           └── user.service.ts            # User profile business services
 │   ├── lib/                                   # Shared Domain Libraries & Adapters
@@ -221,7 +221,7 @@ The project strictly organizes files into standardized architectural layers:
 |                                PRESENTATION LAYER                                     |
 |  - Server Bootstrap: src/server.ts                                                    |
 |  - Express Application: src/app.ts                                                    |
-|  - Routing: src/routes.ts, src/app/*/route.ts                                         |
+|  - Routing: src/routes.ts, src/app/*/Posts.Users.auth.router.ts                                         |
 |  - Global Middlewares: correlationId, express.json, urlencoded, logger               |
 |  - Security Middlewares: authGuard, fileValidation                                    |
 |  - Controllers: auth.controller.ts, post.controller.ts, user.controller.ts            |
@@ -461,7 +461,7 @@ When a client sends `POST /api/v1/auth/register`, `app.ts` ensures `express.json
 - `export default rootRouter`: Exposes the consolidated router.
 
 #### 4. File Connections
-- **Depends on:** `src/app/auth/router/route.ts`, `src/app/user/router/route.ts`, `src/app/posts/route.ts`, `src/app/comments/router/route.ts`.
+- **Depends on:** `src/app/auth/router/auth.router.ts`, `src/app/user/router/Users.route.ts`, `src/app/posts/Posts.route.ts`, `src/app/comments/router/route.ts`.
 - **Used by:** `src/app.ts`.
 
 #### 5. Practical Example
@@ -537,7 +537,7 @@ Think of `abstract.ts` as a universal remote control. All television remotes hav
 
 #### 4. File Connections
 - **Depends on:** `src/app/auth/service/auth.service.ts`, `src/app/auth/dto/dto.ts`, `src/lib/validation/validation.ts`, `src/lib/error/AppError.ts`.
-- **Used by:** `src/app/auth/router/route.ts`.
+- **Used by:** `src/app/auth/router/auth.router.ts`.
 
 #### 5. Practical Example
 A client sends a `POST /api/v1/auth/login` request. The `login` handler extracts the credentials, invokes `validateBody(loginDto, req.body)`, passes the sanitized payload to `authService.login()`, sets the HTTP cookie, and returns `{ message: "Login successful", accessToken: "..." }`.
@@ -688,11 +688,11 @@ This file acts as a session passport registry. When you renew your passport, the
 
 ---
 
-### File 10: `src/app/auth/router/route.ts`
+### File 10: `src/app/auth/router/auth.router.ts`
 
 #### 1. File Information
 - **Full Path:** `b:/Social_Media_App/src/app/auth/router/route.ts`
-- **File Name:** `route.ts`
+- **File Name:** `Posts.route.ts`
 - **Responsibility:** Declares HTTP route definitions and links URLs/HTTP methods to `AuthController` action handlers.
 - **Why This File Exists:** Isolates URL endpoint declarations from controller execution logic.
 - **Architectural Layer:** Presentation / Routing Layer.
@@ -714,14 +714,14 @@ This file acts as a session passport registry. When you renew your passport, the
   - `router.get("/me", authGuard, controller.getProfile)`: Protected endpoint returning the currently authenticated user's profile.
 
 #### 4. File Connections
-- **Depends on:** `src/app/auth/controller/auth.controller.ts`, `src/lib/auth/authGuard.ts`.
+- **Depends on:** `src/app/auth/controller/auth.controller.ts`, `src/lib/Middleware`.
 - **Used by:** `src/routes.ts`.
 
 #### 5. Practical Example
 When a POST request arrives at `/api/v1/auth/register`, this file matches the path `/register` and calls `controller.register`.
 
 #### 6. Beginner Explanation
-`route.ts` is the signpost at a fork in the road. It directs visitors: "Go left for Register, go right for Login, and stop at the guardhouse (`authGuard`) before entering Profile."
+`Posts.route.ts` is the signpost at a fork in the road. It directs visitors: "Go left for Register, go right for Login, and stop at the guardhouse (`authGuard`) before entering Profile."
 
 ---
 
@@ -891,7 +891,7 @@ The comment repository is the filing cabinet where comments are stored. It knows
 
 #### 1. File Information
 - **Full Path:** `b:/Social_Media_App/src/app/comments/router/route.ts`
-- **File Name:** `route.ts`
+- **File Name:** `Posts.route.ts`
 - **Responsibility:** Declares HTTP endpoints and routes for comment management.
 - **Why This File Exists:** Maps HTTP endpoints (`/`, `/:postId`, `/:commentId`) to `CommentsController` handler methods.
 - **Architectural Layer:** Presentation / Routing Layer.
@@ -909,7 +909,7 @@ The comment repository is the filing cabinet where comments are stored. It knows
 - `export default router`: Exported for mounting in `src/routes.ts`.
 
 #### 4. File Connections
-- **Depends on:** `src/app/comments/controller/comments.controller.ts`, `src/lib/auth/authGuard.ts`.
+- **Depends on:** `src/app/comments/controller/comments.controller.ts`, `src/lib/Middleware`.
 - **Used by:** `src/routes.ts`.
 
 #### 5. Practical Example
@@ -980,7 +980,7 @@ The comment service is the referee. It checks the rules: Is the user logged in? 
 
 #### 4. File Connections
 - **Depends on:** `src/app/posts/post.service.ts`, `src/lib/error/AppError.ts`.
-- **Used by:** `src/app/posts/route.ts`.
+- **Used by:** `src/app/posts/Posts.route.ts`.
 
 #### 5. Practical Example
 A user loads their homepage feed: `GET /api/v1/posts?page=1&limit=10`. `postController.getAllPosts` parses the pagination integers and requests the feed from `postService`.
@@ -1057,11 +1057,11 @@ The post service is the editor-in-chief. It reads the article, verifies it meets
 
 ---
 
-### File 20: `src/app/posts/route.ts`
+### File 20: `src/app/posts/Posts.route.ts`
 
 #### 1. File Information
 - **Full Path:** `b:/Social_Media_App/src/app/posts/route.ts`
-- **File Name:** `route.ts`
+- **File Name:** `Posts.route.ts`
 - **Responsibility:** Declares routes and HTTP mappings for post operations.
 - **Why This File Exists:** Mounts endpoints (`/`, `/:id`, `/:id/react`) to `PostController`.
 - **Architectural Layer:** Presentation / Routing Layer.
@@ -1080,11 +1080,11 @@ The post service is the editor-in-chief. It reads the article, verifies it meets
 - `export default router`: Exported for mounting in `src/routes.ts`.
 
 #### 4. File Connections
-- **Depends on:** `src/app/posts/post.controller.ts`, `src/lib/auth/authGuard.ts`.
+- **Depends on:** `src/app/posts/post.controller.ts`, `src/lib/Middleware`.
 - **Used by:** `src/routes.ts`.
 
 #### 5. Practical Example
-A client sends `POST /api/v1/posts` with a Bearer token. `route.ts` runs `authGuard` to authenticate the user, then calls `postController.createPost`.
+A client sends `POST /api/v1/posts` with a Bearer token. `Posts.route.ts` runs `authGuard` to authenticate the user, then calls `postController.createPost`.
 
 #### 6. Beginner Explanation
 This file is the directory of all post URLs, telling Express which controller function should handle which URL.
@@ -1117,7 +1117,7 @@ This file is the directory of all post URLs, telling Express which controller fu
 
 #### 4. File Connections
 - **Depends on:** `src/app/user/service/user.service.ts`, `src/lib/error/AppError.ts`.
-- **Used by:** `src/app/user/router/route.ts`.
+- **Used by:** `src/app/user/router/Users.route.ts`.
 
 #### 5. Practical Example
 A mobile app opens the settings page: `GET /api/v1/user/profile`. `UserController.getProfile` retrieves `req.user.sub`, requests the profile from `userService`, and returns the sanitized user JSON.
@@ -1160,11 +1160,11 @@ This is the database filing clerk for user profiles. It saves profile pictures, 
 
 ---
 
-### File 23: `src/app/user/router/route.ts`
+### File 23: `src/app/user/router/Users.route.ts`
 
 #### 1. File Information
 - **Full Path:** `b:/Social_Media_App/src/app/user/router/route.ts`
-- **File Name:** `route.ts`
+- **File Name:** `Posts.route.ts`
 - **Responsibility:** Declares routes and security guards for user profile endpoints.
 - **Why This File Exists:** Mounts profile endpoints (`/profile`, `/deactivate`) under `/api/v1/user`.
 - **Architectural Layer:** Presentation / Routing Layer.
@@ -1182,7 +1182,7 @@ This is the database filing clerk for user profiles. It saves profile pictures, 
 - `export default router`: Exported for mounting in `src/routes.ts`.
 
 #### 4. File Connections
-- **Depends on:** `src/app/user/controller/user.controller.ts`, `src/lib/auth/authGuard.ts`.
+- **Depends on:** `src/app/user/controller/user.controller.ts`, `src/lib/Middleware`.
 - **Used by:** `src/routes.ts`.
 
 #### 5. Practical Example
@@ -1253,7 +1253,7 @@ The user service is the privacy guard. It makes sure that when someone views a p
 
 #### 4. File Connections
 - **Depends on:** `src/lib/interface/UserInterface.ts`.
-- **Used by:** `src/lib/auth/authGuard.ts`, `src/pkg/correlation/correlationId.ts`, all controllers.
+- **Used by:** `src/lib/Middleware`, `src/pkg/correlation/correlationId.ts`, all controllers.
 
 #### 5. Practical Example
 Inside a controller:
@@ -1555,7 +1555,7 @@ This is the blueprint for a post in the database. It guarantees that every post 
 
 ## 2.8 Shared Libraries & Infrastructure Adapters (`src/lib/*`)
 
-### File 34: `src/lib/auth/authGuard.ts`
+### File 34: `src/lib/Middleware`
 
 #### 1. File Information
 - **Full Path:** `b:/Social_Media_App/src/lib/auth/authGuard.ts`
@@ -1583,7 +1583,7 @@ This is the blueprint for a post in the database. It guarantees that every post 
 
 #### 4. File Connections
 - **Depends on:** `src/lib/config/env.ts`, `src/lib/error/AppError.ts`, `src/lib/interface/requestInterface.ts`.
-- **Used by:** `src/app/auth/router/route.ts`, `src/app/posts/route.ts`, `src/app/comments/router/route.ts`, `src/app/user/router/route.ts`.
+- **Used by:** `src/app/auth/router/auth.router.ts`, `src/app/posts/Posts.route.ts`, `src/app/comments/router/route.ts`, `src/app/user/router/Users.route.ts`.
 
 #### 5. Practical Example
 A client sends `GET /api/v1/user/profile` with `Authorization: Bearer eyJhbGci...`. `authGuard` verifies the signature, attaches `{ sub: "user_123", email: "user@test.com" }` to `req.user`, and lets the controller read `req.user.sub`.
@@ -2458,10 +2458,10 @@ The application startup process follows a strict, sequential pipeline. Below is 
                   |
                   +---> src/routes.ts mounted at /api/v1
                   |       |
-                  |       +---> /auth     -> src/app/auth/router/route.ts
-                  |       +---> /user     -> src/app/user/router/route.ts
-                  |       +---> /posts    -> src/app/posts/route.ts
-                  |       +---> /comments -> src/app/comments/router/route.ts
+                  |       +---> /auth     -> src/app/auth/router/Posts.Users.auth.router.ts
+                  |       +---> /user     -> src/app/user/router/Posts.Users.auth.router.ts
+                  |       +---> /posts    -> src/app/posts/Posts.Users.auth.router.ts
+                  |       +---> /comments -> src/app/comments/router/Posts.Users.auth.router.ts
                   |
                   +---> 404 Catch-All Handler registered
                   |
@@ -2612,7 +2612,7 @@ A new visitor fills out the registration form on the frontend and clicks "Sign U
    - `express.json()` parses the JSON buffer into `req.body`.
    - `correlationId` generates UUID `e4a2...`, sets `req.correlationId`, and writes `X-Correlation-ID: e4a2...`.
    - Custom logger prints: `[POST] /api/v1/auth/register - e4a2...`.
-3. **Routing (`src/routes.ts` &rarr; `src/app/auth/router/route.ts`):**
+3. **Routing (`src/routes.ts` &rarr; `src/app/auth/router/auth.router.ts`):**
    - Matches prefix `/api/v1`, forwards to `rootRouter`.
    - Matches `/auth`, forwards to `authRouter`.
    - Matches `/register`, executes `authController.register`.
@@ -2699,7 +2699,7 @@ Client requests the authenticated user's profile: `GET /api/v1/auth/me`.
 ### Execution Trace
 1. **Client Request:**
    - Header: `Authorization: Bearer eyJhbGciOiJIUzI1Ni...`
-2. **Middleware Execution (`src/lib/auth/authGuard.ts`):**
+2. **Middleware Execution (`src/lib/Middleware`):**
    - Reads `req.headers.authorization`.
    - Splits on space &rarr; extracts raw token string.
    - Executes `jwt.verify(token, config.jwt.secret)`.
@@ -2771,7 +2771,7 @@ Authenticated user requests their profile settings.
 
 ### Execution Trace
 1. **Client sends:** `GET /api/v1/user/profile` with Bearer JWT.
-2. `routes.ts` routes to `userRouter` (`src/app/user/router/route.ts`).
+2. `routes.ts` routes to `userRouter` (`src/app/user/router/Users.route.ts`).
 3. `authGuard` runs: verifies JWT, sets `req.user = { sub: "654c1f..." }`, calls `next()`.
 4. `userController.getProfile` runs: extracts `req.user.sub`.
 5. Calls `userService.getProfile(req.user.sub)`.
@@ -2875,10 +2875,10 @@ flowchart TD
     GlobalMiddlewares --> CentralRouter["src/routes.ts (/api/v1)"]
 
     subgraph DomainRouters["Domain Feature Routing"]
-        AuthRoute["src/app/auth/router/route.ts (/auth)"]
-        UserRoute["src/app/user/router/route.ts (/user)"]
-        PostRoute["src/app/posts/route.ts (/posts)"]
-        CommentRoute["src/app/comments/router/route.ts (/comments)"]
+        AuthRoute["src/app/auth/router/Posts.Users.auth.router.ts (/auth)"]
+        UserRoute["src/app/user/router/Posts.Users.auth.router.ts (/user)"]
+        PostRoute["src/app/posts/Posts.Users.auth.router.ts (/posts)"]
+        CommentRoute["src/app/comments/router/Posts.Users.auth.router.ts (/comments)"]
     end
 
     CentralRouter --> AuthRoute
@@ -3022,7 +3022,7 @@ sequenceDiagram
     autonumber
     actor Client
     participant Express as "Express Pipeline"
-    participant Router as "Auth Router (route.ts)"
+    participant Router as "Auth Router (Posts.Users.auth.router.ts)"
     participant Controller as "AuthController"
     participant DTO as "validateBody(registerDto)"
     participant Service as "AuthServices"
@@ -3183,10 +3183,10 @@ graph TD
     app --> errHandler["lib/error/errorhandler.ts"]
     app --> corrId["pkg/correlation/correlationId.ts"]
 
-    routes --> authRoute["app/auth/router/route.ts"]
-    routes --> userRoute["app/user/router/route.ts"]
-    routes --> postRoute["app/posts/route.ts"]
-    routes --> commentRoute["app/comments/router/route.ts"]
+    routes --> authRoute["app/auth/router/Posts.Users.auth.router.ts"]
+    routes --> userRoute["app/user/router/Posts.Users.auth.router.ts"]
+    routes --> postRoute["app/posts/Posts.Users.auth.router.ts"]
+    routes --> commentRoute["app/comments/router/Posts.Users.auth.router.ts"]
 
     authRoute --> authCtrl["app/auth/controller/auth.controller.ts"]
     authRoute --> authGuard["lib/auth/authGuard.ts"]
@@ -3544,7 +3544,7 @@ Follow this curated 5-stage learning progression to master the codebase:
    |---> src/lib/interface/requestInterface.ts (Declaration Merging)
    |---> src/lib/auth/authGuard.ts
    |---> src/app/auth/controller/auth.controller.ts
-   |---> src/app/auth/router/route.ts
+   |---> src/app/auth/router/Posts.Users.auth.router.ts
    |---> src/routes.ts
    |---> src/app.ts (Pipeline Factory)
    |---> src/server.ts (Process Entry Point)
