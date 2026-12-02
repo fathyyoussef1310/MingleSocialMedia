@@ -14,4 +14,5 @@ export interface IUser {
     isDeleted?: boolean;
     twoStepVerification?: boolean;
     role?: string;
+    FCMTOKENS?:string[];
 }

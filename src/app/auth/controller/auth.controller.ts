@@ -2,6 +2,7 @@ import { Request, Response, NextFunction, RequestHandler } from "express";
 import { AuthServices} from "../service/auth.service";
 import {inject, injectable} from "tsyringe";
 import {Tokens} from "../../../lib/di/tokens";
+import {LoginDto} from "../dto/dto";
 @injectable()
 export class AuthController {
     constructor(@inject(Tokens.AuthService)private readonly authService: AuthServices) {}
@@ -19,7 +20,8 @@ export class AuthController {
 
     login: RequestHandler = async (req, res, next) => {
         try {
-            const result = await this.authService.login(req.body);
+            const {email , password , fcmToken} = req.body
+            const result = await this.authService.login({email, password, fcmToken});
             res.status(200).json({
                 message: "Successfully logged in",
                 ...result,

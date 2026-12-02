@@ -12,8 +12,8 @@ export interface RegisterDto {
 
 export interface LoginDto {
     email: string;
-
     password: string;
+    fcmToken?: string;
 }
 
 export interface SendOtpDto {

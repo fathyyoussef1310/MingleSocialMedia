@@ -1,6 +1,6 @@
 import nodemailer, { Transporter } from "nodemailer";
 import { config } from "../../lib/config/env";
-import { MailProvider } from "./mailInterface";
+import { INotificationProvider } from "./mailInterface";
 
 export interface INodeMailerConfig {
   host: string;
@@ -14,7 +14,7 @@ export interface INodeMailerConfig {
   };
 }
 
-export class NodeMailerProvider implements MailProvider {
+export class NodeMailerProvider implements INotificationProvider {
   private readonly transporter: Transporter;
   private readonly fromName: string;
   private readonly fromEmail: string;

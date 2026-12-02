@@ -1,6 +1,6 @@
-import { MailJetProvider } from "../../pkg/email/mailjet";
+import { MailJetProvider } from "../../pkg/Notifications/mailjet";
 import { config } from "../config/env";
-import { NodeMailerProvider } from "../../pkg/email/nodeMailer";
+import { NodeMailerProvider } from "../../pkg/Notifications/nodeMailer";
 
 export const mailJetProvider = new MailJetProvider({
     apiKey: config.mailJet.apiKey,

@@ -70,6 +70,7 @@ const schema = new Schema<IUser>(
             type: String,
             default: "user",
         },
+        FCMTOKENS:[String]
     },
     {
         timestamps: true,

@@ -761,7 +761,7 @@ When a POST request arrives at `/api/v1/auth/register`, this file matches the pa
     - `loginWithGoogle(idToken: string)`: Verifies ID token with Google servers, finds or creates user account, generates tokens.
 
 #### 4. File Connections
-- **Depends on:** `src/app/auth/repository/auth.repository.ts`, `src/app/auth/repository/otp.repository.ts`, `src/app/auth/service/token.service.ts`, `src/pkg/email/mailInterface.ts`.
+- **Depends on:** `src/app/auth/repository/auth.repository.ts`, `src/app/auth/repository/otp.repository.ts`, `src/app/auth/service/token.service.ts`, `src/pkg/Notifications`.
 - **Used by:** `src/app/auth/controller/auth.controller.ts`.
 
 #### 5. Practical Example
@@ -1753,7 +1753,7 @@ This file is the pipeline to the database warehouse. It opens the pipe on startu
 - Exports a shared `mailProvider` singleton instance.
 
 #### 4. File Connections
-- **Depends on:** `src/pkg/email/mailInterface.ts`, `src/pkg/email/nodeMailer.ts`, `src/pkg/email/mailjet.ts`, `src/lib/config/env.ts`.
+- **Depends on:** `src/pkg/Notifications`, `src/pkg/Notifications`, `src/pkg/Notifications`, `src/lib/config/env.ts`.
 - **Used by:** `src/server.ts`, `src/app/auth/service/auth.service.ts`.
 
 #### 5. Practical Example
@@ -1781,7 +1781,7 @@ This is the post office dispatcher. Depending on the setting in your configurati
 - `export default nodeMailer`
 
 #### 4. File Connections
-- **Depends on:** `src/pkg/email/nodeMailer.ts`.
+- **Depends on:** `src/pkg/Notifications`.
 - **Used by:** Subsystems needing direct Nodemailer transport.
 
 #### 5. Practical Example
@@ -2095,8 +2095,8 @@ A digital roll of dice with 900,000 sides, guaranteeing you get a random 6-digit
 Inside a controller:
 ```typescript
 const validated = validateBody(loginDto, req.body);
-// If body has invalid email, throws 400 immediately.
-// If valid, `validated` has type { email: string; password: string; }.
+// If body has invalid Notifications, throws 400 immediately.
+// If valid, `validated` has type { Notifications: string; password: string; }.
 ```
 
 #### 6. Beginner Explanation
@@ -2211,7 +2211,7 @@ When you check your coat at a museum, they give you a claim ticket with a number
 
 ---
 
-### File 53: `src/pkg/email/mailInterface.ts`
+### File 53: `src/pkg/Notifications`
 
 #### 1. File Information
 - **Full Path:** `b:/Social_Media_App/src/pkg/email/mailInterface.ts`
@@ -2228,7 +2228,7 @@ When you check your coat at a museum, they give you a claim ticket with a number
   - `sendEmail(email: string, subject: string, html: string): Promise<void>`
 
 #### 4. File Connections
-- **Implemented by:** `src/pkg/email/nodeMailer.ts`, `src/pkg/email/mailjet.ts`.
+- **Implemented by:** `src/pkg/Notifications`, `src/pkg/Notifications`.
 - **Used by:** `src/lib/email/initEmail.ts`, `src/app/auth/service/auth.service.ts`.
 
 #### 5. Practical Example
@@ -2239,7 +2239,7 @@ A universal postal standard. Anything that delivers messages must have a slot fo
 
 ---
 
-### File 54: `src/pkg/email/mailjet.ts`
+### File 54: `src/pkg/Notifications`
 
 #### 1. File Information
 - **Full Path:** `b:/Social_Media_App/src/pkg/email/mailjet.ts`
@@ -2259,7 +2259,7 @@ A universal postal standard. Anything that delivers messages must have a slot fo
   - `sendEmail`: Dispatches messages via Mailjet's `post("send", { version: "v3.1" })`.
 
 #### 4. File Connections
-- **Depends on:** `src/pkg/email/mailInterface.ts`.
+- **Depends on:** `src/pkg/Notifications`.
 - **Used by:** `src/lib/email/initEmail.ts`.
 
 #### 5. Practical Example
@@ -2270,7 +2270,7 @@ The courier that delivers mail by air (HTTP API) rather than driving a postal tr
 
 ---
 
-### File 55: `src/pkg/email/nodeMailer.ts`
+### File 55: `src/pkg/Notifications`
 
 #### 1. File Information
 - **Full Path:** `b:/Social_Media_App/src/pkg/email/nodeMailer.ts`
@@ -2290,7 +2290,7 @@ The courier that delivers mail by air (HTTP API) rather than driving a postal tr
   - `sendEmail(email, subject, html)`: Calls `this.transporter.sendMail({ from, to, subject, html })`.
 
 #### 4. File Connections
-- **Depends on:** `src/pkg/email/mailInterface.ts`, `src/lib/config/env.ts`.
+- **Depends on:** `src/pkg/Notifications`, `src/lib/config/env.ts`.
 - **Used by:** `src/lib/email/initEmail.ts`, `src/lib/email/nodeMailer.ts`.
 
 #### 5. Practical Example
@@ -2635,7 +2635,7 @@ A new visitor fills out the registration form on the frontend and clicks "Sign U
      ```json
      {
        "status": "success",
-       "message": "User registered successfully. Please verify your email with the OTP code sent."
+       "message": "User registered successfully. Please verify your Notifications with the OTP code sent."
      }
      ```
 

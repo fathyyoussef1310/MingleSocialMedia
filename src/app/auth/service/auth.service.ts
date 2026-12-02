@@ -11,7 +11,6 @@ import jwt from "jsonwebtoken";
 import { toMins } from "../../../pkg/utils/time";
 import { AppError } from "../../../lib/error/AppError";
 import { mailJetProvider } from "../../../lib/email/initEmail";
-import { MailProvider } from "../../../pkg/email/mailInterface";
 import { cacheProvider } from "../../../lib/cache/init";
 import { ICacheProvider } from "../../../pkg/cache/cacheInterface";
 import { generateOtpEmail } from "../../../lib/utils/otp.generator";
@@ -26,7 +25,8 @@ import {inject, injectable} from "tsyringe";
 import {Tokens} from "../../../lib/di/tokens";
 import {UserRepository} from "../../user/repository/user.repository";
 import RedisCacheProvider from "../../../pkg/cache/redis";
-import {NodeMailerProvider} from "../../../pkg/email/nodeMailer";
+import {NodeMailerProvider} from "../../../pkg/Notifications/nodeMailer";
+import { FirebaseProvider } from "../../../pkg/Notifications/firebase";
 @injectable()
 export class AuthServices {
     private readonly MAX_LOGIN_TRIES = 5;
@@ -34,8 +34,8 @@ export class AuthServices {
     private readonly TRIES_TTL_MS = toMins(15, "minutes");
     private readonly OTP_TTL_MS = toMins(5, "minutes");
     private readonly OTP_CACHE_PREFIX = "OTP:";
-
     constructor(
+        @inject(Tokens.FireBaseProvider) private readonly firebaseProvider:FirebaseProvider,
         @inject(Tokens.UserRepository) private readonly userRepository:UserRepository,
         @inject(Tokens.NodeMailerProvider)private readonly mailProvider:NodeMailerProvider,
         @inject(Tokens.OtpRepository) private readonly otpRepo: OtpRepository = defaultOtpRepo,
@@ -228,15 +228,14 @@ export class AuthServices {
                 this.TRIES_TTL_MS
             );
 
-            throw new AppError(
-                `Invalid email or password! ${this.MAX_LOGIN_TRIES - newAttempts} attempt(s) remaining.`,
-                401
+            throw new AppError(`Invalid email or password! ${this.MAX_LOGIN_TRIES - newAttempts} attempt(s) remaining.`, 401
             );
         }
         await this.cache.del(this.TRIES_KEY(email));
         if (user.twoStepVerification === true) {
             const code = await this.createAndStoreOtp(email);
 
+            
             await this.mailProvider.sendEmail(
                 email,
                 "2-Step Verification Code",
@@ -248,8 +247,22 @@ export class AuthServices {
                 message: "OTP sent to your email",
             };
         }
+        ///Save fcmToken in user
+        if (loginDto.fcmToken) {
+            await this.userRepository.updateUserByEmail(user.email, {
+                $addToSet: { FCMTOKENS: loginDto.fcmToken },
+            });
+            try {
+                await this.firebaseProvider.sendEmail(
+                    loginDto.fcmToken,
+                    "Login successful",
+                    "You logged in successfully"
+                );
+            } catch (err) {
+                console.error("Failed to send login push notification:", err);
+            }
+        }
         const pair = await this.issuePair(user, crypto.randomUUID());
-
         return {
             ...pair,
             user: this.toPublicUser(user),

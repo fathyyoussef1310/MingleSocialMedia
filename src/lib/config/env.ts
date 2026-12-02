@@ -39,6 +39,10 @@ const schema = z.object({
   AWS_SECRET_ACCESS_KEY: z.string().default(""),
   AWS_REGION: z.string().default("eu-central-1"),
   AWS_S3_BUCKET_NAME: z.string().default(""),
+
+  FIREBASE_SERVICE_ACCOUNT_PATH: z
+    .string()
+    .default("src/lib/config/hti-lms-firebase-adminsdk-fbsvc-24af98f20d.json"),
 });
 const env = schema.parse(process.env);
 
@@ -93,5 +97,9 @@ export const config = {
     secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
     region: env.AWS_REGION,
     bucketName: env.AWS_S3_BUCKET_NAME,
+  },
+
+  firebase: {
+    serviceAccountPath: env.FIREBASE_SERVICE_ACCOUNT_PATH,
   },
 };

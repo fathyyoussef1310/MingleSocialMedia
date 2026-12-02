@@ -1,8 +1,8 @@
 import {injectable} from "tsyringe";
 
-export interface MailProvider {
+export interface INotificationProvider {
 
     sendEmail(email: string, subject: string, html: string): Promise<void>;
 }
 
-export default MailProvider;
+export default INotificationProvider;

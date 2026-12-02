@@ -1,12 +1,12 @@
 import Mailjet from "node-mailjet";
-import { MailProvider } from "./mailInterface";
+import { INotificationProvider } from "./mailInterface";
 interface MailJetConfig {
     apiKey: string;
     apiSecret: string;
     fromEmail: string;
    fromName: string;
 }
-export class MailJetProvider implements MailProvider {
+export class MailJetProvider implements INotificationProvider {
     private client: Mailjet | null = null;
     private readonly fromName: string;
     private readonly fromEmail: string;

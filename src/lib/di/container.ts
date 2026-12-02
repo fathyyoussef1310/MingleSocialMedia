@@ -21,6 +21,7 @@ import { cacheProvider } from "../cache/init";
 import { s3CloudProvider } from "../cloud/init";
 import { mailJetProvider, nodeMailerProvider } from "../email/initEmail";
 import { logger } from "../../pkg/logger/logger";
+import { firebaseProvider as firebaseProviderInstance } from "../email/initFirebase";
 
 //Services
 container.registerSingleton(Tokens.UserService, UserService);
@@ -50,6 +51,7 @@ container.registerInstance(Tokens.CacheProvider, cacheProvider);
 container.registerInstance(Tokens.NodeMailerProvider, nodeMailerProvider);
 container.registerInstance(Tokens.MailJetProvider, mailJetProvider);
 container.registerInstance(Tokens.Logger, logger);
+container.registerInstance(Tokens.FireBaseProvider, firebaseProviderInstance);
 
 
 export const userService = container.resolve<UserService>(Tokens.UserService);
@@ -76,5 +78,5 @@ export const cacheProviderInstance = container.resolve(Tokens.CacheProvider);
 export const nodeMailer = container.resolve(Tokens.NodeMailerProvider);
 export const mailJet = container.resolve(Tokens.MailJetProvider);
 export const appLogger = container.resolve(Tokens.Logger);
-
+export const firebaseProvider = container.resolve(Tokens.FireBaseProvider)
 export default container;
