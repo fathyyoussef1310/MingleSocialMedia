@@ -39,6 +39,20 @@ export class PostController {
             next(e);
         }
     };
+    deletePost: RequestHandler = async (req, res, next) => {
+        try {
+            const userId = this.requireAuthUserId(req);
+            const postId = this.requirePostIdParam(req);
+            const deletedPost = await this.postService.deletePost(postId, userId);
+            res.status(200).json({
+                status: 200,
+                message: "Post deleted successfully",
+                data: deletedPost,
+            });
+        } catch (e) {
+            next(e);
+        }
+    };
 
     updatePost: RequestHandler = async (req, res, next) => {
         try {
@@ -49,6 +63,39 @@ export class PostController {
                 status: 200,
                 message: "Post updated successfully",
                 data: post,
+            });
+        } catch (e) {
+            next(e);
+        }
+    };
+
+    getPost: RequestHandler = async (req, res, next) => {
+        try {
+            const postId = this.requirePostIdParam(req);
+            const userId = this.requireAuthUserId(req);
+            const post = await this.postService.getPost(postId, userId);
+            res.status(200).json({
+                status: 200,
+                message: "Post retrieved successfully",
+                data: post,
+            });
+        } catch (e) {
+            next(e);
+        }
+    };
+
+    getAllPosts: RequestHandler = async (req, res, next) => {
+        try {
+            const userId = this.requireAuthUserId(req);
+            let page = req.query.page ? Number(req.query.page) : 1;
+            let limit = req.query.limit ? Number(req.query.limit) : 20;
+            page = Math.max(1, Number.isFinite(page) ? page : 1);
+            limit = Math.max(1, Number.isFinite(limit) ? limit : 20);
+            const posts = await this.postService.getAllPosts(userId, page, limit);
+            res.status(200).json({
+                status: 200,
+                message: "Posts retrieved successfully",
+                data: posts,
             });
         } catch (e) {
             next(e);

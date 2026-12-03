@@ -25,15 +25,15 @@ export class PostRepository extends AbstractRepository<IPost> {
         );
     }
 
-    async deletePost(postId: string): Promise<postDocument | null> {
-        return Post.findByIdAndDelete(postId);
+    async deletePost(postId: string, userId: string): Promise<postDocument | null> {
+        return Post.findOneAndDelete({ _id: postId, userId });
     }
 
     async getSinglePost(postId: string): Promise<postDocument | null> {
         return Post.findById(postId);
     }
-
-    async getAllPosts(): Promise<postDocument[]> {
-        return Post.find({});
+    async getAllPosts(userId: string, page: number, limit: number) {
+        let skip = (page - 1 ) * limit ;
+        return Post.find({ userId }).sort({ createdAt: -1 }).skip(skip).limit(limit);
     }
 }

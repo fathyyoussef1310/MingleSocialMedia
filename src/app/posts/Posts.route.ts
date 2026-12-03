@@ -8,6 +8,9 @@ const postController = container.resolve<PostController>(Tokens.PostController);
 const postRouter = Router();
 
 postRouter.post("/createPost", authGuard, postController.createPost);
+postRouter.get("/", authGuard, postController.getAllPosts);
+postRouter.get("/:postId", authGuard, postController.getPost);
 postRouter.patch("/:postId", authGuard, postController.updatePost);
+postRouter.delete("/:postId", authGuard, postController.deletePost);
 
 export default postRouter;
