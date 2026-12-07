@@ -1,7 +1,7 @@
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { createHash, randomUUID } from "node:crypto";
 import { config } from "../../../lib/config/env";
-import { IUser } from "../../../lib/interface/UserInterface";
+import { IUser } from "../../user/model/UserInterface";
 import { injectable } from "tsyringe";
 
 export const signAccess = (user: IUser | any): string =>

@@ -1,7 +1,7 @@
 import { User, userDocument } from "../../../lib/models/user.model";
 
 import { AbstractRepository } from "../../abstract";
-import { IUser } from "../../../lib/interface/UserInterface";
+import { IUser } from "../model/UserInterface";
 import { Types } from "mongoose";
 import {injectable} from "tsyringe";
 @injectable()

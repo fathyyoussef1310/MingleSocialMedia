@@ -32,6 +32,10 @@ export class PostRepository extends AbstractRepository<IPost> {
     async getSinglePost(postId: string): Promise<postDocument | null> {
         return Post.findById(postId);
     }
+
+    async incrementCommentsCount(postId: string, count = 1): Promise<postDocument | null> {
+        return Post.findByIdAndUpdate(postId, { $inc: { commentsCount: count } }, { new: true });
+    }
     async getAllPosts(userId: string, page: number, limit: number) {
         let skip = (page - 1 ) * limit ;
         return Post.find({ userId }).sort({ createdAt: -1 }).skip(skip).limit(limit);

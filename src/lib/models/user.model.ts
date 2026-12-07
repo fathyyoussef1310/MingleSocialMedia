@@ -1,7 +1,7 @@
 import { HydratedDocument, model, Schema } from "mongoose";
 
 import { Gender, Provider } from "../enum/enum";
-import { IUser } from "../interface/UserInterface";
+import { IUser } from "../../app/user/model/UserInterface";
 
 export type userDocument = HydratedDocument<IUser>;
 

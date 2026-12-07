@@ -1,4 +1,4 @@
-import { IUser } from "./UserInterface";
+import { IUser } from "../../app/user/model/UserInterface";
 import { JwtPayload } from "jsonwebtoken";
 
 export interface AuthUserPayload extends Partial<IUser>, JwtPayload {
