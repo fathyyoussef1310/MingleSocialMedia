@@ -17,7 +17,7 @@ sequenceDiagram
     participant Env as src/lib/config/env.ts
     participant App as src/app.ts
     participant Routes as src/routes.ts
-    participant AuthRouter as src/app/auth/router/route.ts
+    participant AuthRouter as src/app/auth/router/Posts.Users.auth.router.ts
     participant Mongoose as Mongoose (connections.ts / server.ts)
     participant Redis as RedisClient (redis.ts)
 
@@ -105,7 +105,7 @@ import { config } from "./lib/config/env";
 ---
 
 ### Step 5: Redis & Database Singletons Evaluation
-As `src/app.ts` -> `src/routes.ts` -> `src/app/auth/router/route.ts` are evaluated:
+As `src/app.ts` -> `src/routes.ts` -> `../src/app/auth/router/auth.router.ts` are evaluated:
 1. `auth.controller.ts` imports `auth.service.ts`.
 2. `auth.service.ts` imports `cacheProvider` from `src/lib/cache/init.ts`.
 3. `init.ts` constructs the `RedisCacheProvider`:
@@ -143,9 +143,9 @@ export function createApp() {
 ### Step 7: Route & Endpoint Initialization
 The master `router` (`src/routes.ts`) mounts:
 ```typescript
-router.use("/auth", authRoutes);
+router.use("/Middleware", authRoutes);
 ```
-Inside `src/app/auth/router/route.ts`, Express attaches endpoint routes to the `authController` methods:
+Inside `../src/app/auth/router/auth.router.ts`, Express attaches endpoint routes to the `authController` methods:
 - `POST /api/auth/register` -> `authController.register`
 - `POST /api/auth/login` -> `authController.login`
 - `POST /api/auth/verify-account` -> `authController.verifyAccount`

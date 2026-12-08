@@ -12,6 +12,9 @@ export const  Tokens = {
     CommentsController: Symbol("CommentsController"),
 
     UserRepository: Symbol("UserRepository"),
+    FriendRequestRepository: Symbol("FriendRequestRepository"),
+    FriendListRepository: Symbol("FriendListRepository"),
+    BlockListRepository: Symbol("BlockListRepository"),
     AuthRepository: Symbol("AuthRepository"),
     OtpRepository: Symbol("OtpRepository"),
     RefreshTokenRepository: Symbol("RefreshTokenRepository"),

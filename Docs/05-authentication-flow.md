@@ -8,7 +8,7 @@ The authentication system is the most sophisticated module in the application. I
 
 ```mermaid
 graph TD
-    Client["Client App"] -->|1. Register / Login| AuthRouter["Auth Router (route.ts)"]
+    Client["Client App"] -->|1. Register / Login| AuthRouter["Auth Router (Posts.Users.auth.router.ts)"]
     AuthRouter --> AuthController["Auth Controller (auth.controller.ts)"]
     AuthController --> AuthService["Auth Service (auth.service.ts)"]
     
@@ -204,7 +204,7 @@ sequenceDiagram
 
 ---
 
-### 5. Authentication Guard Middleware (`src/lib/auth/authGuard.ts`)
+### 5. Authentication Guard Middleware (`../src/lib/Middleware`)
 
 Private routes require the `authGuard` middleware:
 ```typescript

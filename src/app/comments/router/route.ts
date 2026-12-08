@@ -8,6 +8,7 @@ const commentsController = container.resolve<CommentsController>(Tokens.Comments
 const commentsRouter = Router();
 
 commentsRouter.post("/createcomment/:postId", authGuard, commentsController.createComment);
+commentsRouter.patch("/update-comment/:postId/:commentId", authGuard, commentsController.updateComment);
 commentsRouter.delete('/delete-Comment/:postId/:commentId' , authGuard ,commentsController.deleteComment);
 
 export default commentsRouter;

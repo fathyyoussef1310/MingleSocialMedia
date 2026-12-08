@@ -10,7 +10,10 @@ const userController = container.resolve<UserController>(Tokens.UserController)
 const userRouter = Router();
 
 userRouter.post("/me/profile-image", authGuard, multerUploadSingle("image"), userController.uploadProfileImage);
-userRouter.post("/me/get-PresignedUrl",authGuard,userController.generatePreSignedUrl)
+userRouter.post("/me/get-PresignedUrl",authGuard,userController.generatePreSignedUrl);
+userRouter.post("/friend-request/:friendId", authGuard, userController.createFriendRequest);
+// userRouter.post("/friend-request/:requestId/accept", authGuard, userController.acceptFriendRequest);
+// userRouter.delete("/friend-request/:requestId", authGuard, userController.rejectOrCancelFriendRequest);
 
 
 export default userRouter;

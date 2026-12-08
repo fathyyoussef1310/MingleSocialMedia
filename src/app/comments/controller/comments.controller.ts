@@ -63,4 +63,20 @@ export class CommentsController {
             next(error);
         }
     }
+
+    updateComment: RequestHandler = async (req, res, next) => {
+        try {
+            const userId = this.requireAuthUserId(req);
+            const postId = this.requirePostIdParam(req);
+            const commentId = this.requireCommentIdParam(req);
+            const updatedComment = await this.commentsService.updateComment(userId, postId, commentId, req.body);
+            res.status(200).json({
+                status: 200,
+                message: "Comment updated successfully",
+                data: updatedComment,
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
 }

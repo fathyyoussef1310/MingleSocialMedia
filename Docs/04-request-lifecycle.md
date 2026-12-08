@@ -25,7 +25,7 @@ sequenceDiagram
     actor Client as HTTP Client (Postman / Browser)
     participant Kernel as Node.js HTTP Parser (server.ts)
     participant Express as Express Pipeline (app.ts)
-    participant Router as Router Registry (routes.ts -> route.ts)
+    participant Router as Router Registry (routes.ts -> Posts.Users.auth.router.ts)
     participant Controller as AuthController (auth.controller.ts)
     participant Service as AuthServices (auth.service.ts)
     participant Bcrypt as Bcrypt Utility (hashPas.ts)
@@ -48,7 +48,7 @@ sequenceDiagram
         Note over Express,Router: Route Matching
         Express->>Router: Matches `/api` in `src/app.ts`
         Router->>Router: Matches `/auth` in `src/routes.ts`
-        Router->>Controller: Matches `POST /register` in `src/app/auth/router/route.ts`
+        Router->>Controller: Matches `POST /register` in `src/app/auth/router/Posts.Users.auth.router.ts`
     end
 
     rect rgb(255, 250, 245)
@@ -139,14 +139,14 @@ app.use('/api', router);
 1. Express strips `/api` from the path and forwards the remaining path (`/auth/register`) to `src/routes.ts`.
 2. In `src/routes.ts`:
    ```typescript
-   router.use("/auth", authRoutes);
+   router.use("/Middleware", authRoutes);
    ```
-3. Express strips `/auth` and forwards the remaining path (`/register`) to `src/app/auth/router/route.ts`.
+3. Express strips `/auth` and forwards the remaining path (`/register`) to `../src/app/auth/router/auth.router.ts`.
 
 ---
 
-### Step 5: Route Matching (`src/app/auth/router/route.ts`)
-In `src/app/auth/router/route.ts`, Express evaluates:
+### Step 5: Route Matching (`../src/app/auth/router/auth.router.ts`)
+In `../src/app/auth/router/auth.router.ts`, Express evaluates:
 ```typescript
 router.post("/register", authController.register);
 ```
@@ -223,7 +223,7 @@ await this.mailProvider.sendEmail(
     `<h1>Your verification code is ${code}</h1>`
 );
 ```
-Calls `MailJetProvider.sendEmail()` in `src/pkg/email/mailjet.ts`, which sends the email via Mailjet's REST API.
+Calls `MailJetProvider.sendEmail()` in `../src/pkg/Notifications`, which sends the email via Mailjet's REST API.
 
 #### E. Data Sanitization
 ```typescript

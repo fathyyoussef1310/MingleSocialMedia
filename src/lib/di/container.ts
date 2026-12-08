@@ -2,6 +2,9 @@ import { container } from "tsyringe";
 import { UserService } from "../../app/user/service/user.service";
 import { UserController } from "../../app/user/controller/user.controller";
 import { UserRepository } from "../../app/user/repository/user.repository";
+import { FriendRequestRepository } from "../../app/user/repository/friend-RequestRepository";
+import { FriendListRepository } from "../../app/user/repository/friendList.repository";
+import { BlockListRepository } from "../../app/user/repository/block-list.repo";
 import { AuthServices } from "../../app/auth/service/auth.service";
 import { AuthController } from "../../app/auth/controller/auth.controller";
 import { AuthRepository } from "../../app/auth/repository/auth.repository";
@@ -39,6 +42,9 @@ container.registerSingleton(Tokens.CommentsController, CommentsController);
 
 ////Repositories
 container.registerSingleton(Tokens.UserRepository, UserRepository);
+container.registerSingleton(Tokens.FriendRequestRepository, FriendRequestRepository);
+container.registerSingleton(Tokens.FriendListRepository, FriendListRepository);
+container.registerSingleton(Tokens.BlockListRepository, BlockListRepository);
 container.registerSingleton(Tokens.AuthRepository, AuthRepository);
 container.registerSingleton(Tokens.OtpRepository, OtpRepository);
 container.registerSingleton(Tokens.RefreshTokenRepository, RefreshTokenRepository);
@@ -67,6 +73,9 @@ export const postController = container.resolve<PostController>(Tokens.PostContr
 export const commentsController = container.resolve<CommentsController>(Tokens.CommentsController);
 
 export const userRepository = container.resolve<UserRepository>(Tokens.UserRepository);
+export const friendRequestRepository = container.resolve<FriendRequestRepository>(Tokens.FriendRequestRepository);
+export const friendListRepository = container.resolve<FriendListRepository>(Tokens.FriendListRepository);
+export const blockListRepository = container.resolve<BlockListRepository>(Tokens.BlockListRepository);
 export const authRepository = container.resolve<AuthRepository>(Tokens.AuthRepository);
 export const otpRepository = container.resolve<OtpRepository>(Tokens.OtpRepository);
 export const refreshTokenRepository = container.resolve<RefreshTokenRepository>(Tokens.RefreshTokenRepository);

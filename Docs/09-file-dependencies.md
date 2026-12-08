@@ -10,7 +10,7 @@ The canonical flow of control follows a strict unidirectional pipeline:
 
 ```mermaid
 graph LR
-    Route["Route<br/>(route.ts)"] -->|Calls Handler| Controller["Controller<br/>(auth.controller.ts)"]
+    Route["Route<br/>(Posts.Users.auth.router.ts)"] -->|Calls Handler| Controller["Controller<br/>(auth.controller.ts)"]
     Controller -->|Calls Domain Method| Service["Service<br/>(auth.service.ts)"]
     Service -->|Queries Data| Repository["Repository<br/>(user.repository.ts)"]
     Repository -->|Interacts with ODM| Model["Model<br/>(user.model.ts)"]
@@ -57,7 +57,7 @@ export class AuthController {
 ```
 
 ### Why Default Parameters Make this Powerful:
-1. **Zero-Configuration Production Use**: When `server.ts` or `route.ts` imports the default singleton:
+1. **Zero-Configuration Production Use**: When `server.ts` or `Posts.route.ts` imports the default singleton:
    ```typescript
    export const authController = new AuthController();
    ```

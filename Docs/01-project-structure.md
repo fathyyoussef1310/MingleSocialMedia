@@ -32,24 +32,24 @@ b:\Social_Media_App\
 │   │   │   │   ├── otp.repository.ts     # OTP database query methods
 │   │   │   │   └── refreshToken.repository.ts # Refresh token query & revocation methods
 │   │   │   ├── router/
-│   │   │   │   └── route.ts              # Route endpoint declarations for /api/auth
+│   │   │   │   └── Posts.Users.auth.router.ts              # Route endpoint declarations for /api/auth
 │   │   │   └── service/
 │   │   │       ├── auth.service.ts       # Core authentication business logic
 │   │   │       └── token.service.ts      # JWT issuance, verification, and SHA-256 hashing
 │   │   ├── comments/                 # Comments feature module (scaffolded)
 │   │   │   ├── controller/comments.controller.ts
 │   │   │   ├── repository/comments.repository.ts
-│   │   │   ├── router/route.ts
+│   │   │   ├── router/Posts.Users.auth.router.ts
 │   │   │   └── services/comments.service.ts
 │   │   ├── posts/                    # Posts feature module (core implemented)
 │   │   │   ├── post.controller.ts
 │   │   │   ├── post.repository.ts    # PostRepository extending AbstractRepository
 │   │   │   ├── post.service.ts
-│   │   │   └── route.ts
+│   │   │   └── Posts.Users.auth.router.ts
 │   │   └── user/                     # User profile feature module
 │   │       ├── controller/user.controller.ts
 │   │       ├── repository/user.repository.ts # Concrete UserRepository implementation
-│   │       ├── router/route.ts
+│   │       ├── router/Posts.Users.auth.router.ts
 │   │       └── service/user.service.ts
 │   ├── lib/                          # Application-specific core & shared infrastructure
 │   │   ├── auth/
@@ -202,7 +202,7 @@ b:\Social_Media_App\
 4. **Problem solved:** Prevents `app.ts` from having to import every individual feature route file as the project expands.
 5. **Why in `src/`?** Sits at the boundary between root application configuration and domain modules.
 6. **Dependents:** `src/app.ts`.
-7. **Dependencies:** `express`, `src/app/auth/router/route.ts`.
+7. **Dependencies:** `express`, `../src/app/auth/router/auth.router.ts`.
 8. **What if deleted?** None of the feature routes are accessible via HTTP.
 9. **Necessity:** **Mandatory**.
 10. **Architecture role:** Master Route Dispatcher.
@@ -288,7 +288,7 @@ b:\Social_Media_App\
   - `revokeIfActive(id)`: Atomically revokes single active token during token rotation.
   - `revokeAllForUser(user)`: Revokes all tokens owned by a user (triggered on password reset).
 
-#### `src/app/auth/router/route.ts`
+#### `../src/app/auth/router/auth.router.ts`
 - **Responsibility:** Maps HTTP methods and endpoint paths to `AuthController` handler functions.
 - **Endpoints Registered:**
   - `POST /register` -> `authController.register`
@@ -324,7 +324,7 @@ b:\Social_Media_App\
 #### `src/app/posts/post.repository.ts`
 - **Responsibility:** Concrete repository extending `AbstractRepository<IPost>` bound to the Mongoose `Post` model.
 
-#### `src/app/posts/post.controller.ts`, `post.service.ts`, `route.ts`
+#### `src/app/posts/post.controller.ts`, `post.service.ts`, `Posts.route.ts`
 - **Status:** Scaffolded stubs reserved for creating, editing, and listing posts.
 
 #### `src/app/comments/*`
@@ -343,7 +343,7 @@ b:\Social_Media_App\
 ### `src/lib/error/errorhandler.ts`
 - **Responsibility:** Express global error-handling middleware. Intercepts all rejected promises or thrown errors, logs them, and formats clean JSON responses preventing stack trace leakage in production.
 
-### `src/lib/auth/authGuard.ts`
+### `../src/lib/Middleware`
 - **Responsibility:** Express middleware protecting private routes. Extracts JWT from cookies or headers, validates signature, attaches decoded payload to `req.user`, and calls `next()`.
 
 ### `src/lib/cache/init.ts` & `src/lib/cache/withCache.ts`
@@ -372,7 +372,7 @@ b:\Social_Media_App\
 - **`cacheInterface.ts`**: Declares `ICacheProvider` (`get`, `set`, `del`).
 - **`redis.ts`**: `RedisCacheProvider` implementing `ICacheProvider` with `ioredis`.
 
-### `src/pkg/email/`
+### `../src/pkg/Notifications`
 - **`mailInterface.ts`**: Declares `MailProvider` (`sendEmail(email, subject, html)`).
 - **`mailjet.ts`**: Mailjet API driver implementing `MailProvider`.
 - **`nodeMailer.ts`**: Nodemailer SMTP driver implementing `MailProvider`.

@@ -51,7 +51,7 @@ Each topic includes:
 
 ### 1.3 Express.js Pipeline & Middlewares
 - **Concept**: Express processes HTTP requests through a linear pipeline of middleware functions: `(req, res, next) => void`. Each middleware can inspect or modify the request and either call `next()` or terminate the response.
-- **Where in Project**: `src/app.ts` (`express.json()`), `src/lib/auth/authGuard.ts`.
+- **Where in Project**: `src/app.ts` (`express.json()`), `../src/lib/Middleware`.
 - **Why Used**: Modularizes request processing (body parsing, authentication, rate-limiting, error handling).
 - **Code Example**:
   ```typescript
@@ -75,7 +75,7 @@ Each topic includes:
 - **Where in Project**: `src/app/auth/controller/`, `service/`, `repository/`.
 - **Why Used**: High maintainability; swapping the database or switching from Express to Fastify does not affect business logic.
 - **What to Learn Next**: Hexagonal / Ports & Adapters Architecture.
-- **Exercise**: Trace how `verifyAccount` travels from `route.ts` to `auth.controller.ts` to `auth.service.ts` to `user.repository.ts`.
+- **Exercise**: Trace how `verifyAccount` travels from `Posts.route.ts` to `auth.controller.ts` to `auth.service.ts` to `user.repository.ts`.
 
 ---
 
@@ -152,7 +152,7 @@ Each topic includes:
 
 ### 5.1 SOLID Principles in TypeScript
 - **Concept**: Five core principles of object-oriented design that promote maintainability, extensibility, and robustness.
-- **Where in Project**: `src/app/abstract.ts` (OCP), `src/pkg/email/mailInterface.ts` (DIP & LSP).
+- **Where in Project**: `src/app/abstract.ts` (OCP), `../src/pkg/Notifications` (DIP & LSP).
 - **What to Learn Next**: Design patterns: Observer, Decorator, Builder, Strategy.
 - **Exercise**: Implement a new `ConsoleMailProvider` implementing `MailProvider` that prints emails to `console.log` during local development without needing Mailjet credentials.
 

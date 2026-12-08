@@ -6,7 +6,7 @@ import { PostRepository } from "../../posts/post.repository";
 import { AuthRepository } from "../../auth/repository/auth.repository";
 import { AppError } from "../../../lib/error/AppError";
 import { validateBody } from "../../../lib/validation/validation";
-import { createCommentSchema } from "../dto/comments.dto";
+import { createCommentSchema, updateCommentSchema } from "../dto/comments.dto";
 
 @injectable()
 export class CommentsService {
@@ -39,12 +39,16 @@ export class CommentsService {
         }
         return post;
     }
-    private async requireCommentById(commentId: string, postId: string, userId: string) {
+    private async requireCommentById(commentId: string, postId: string, userId: string, action: "update" | "delete" = "delete") {
         this.ensureValidObjectId(commentId, "comment");
         const comment = await this.commentsRepository.getCommentByPostId(postId, commentId);
         if (!comment) {
-            throw new AppError("This comment doesn't exist or you don't have permission to delete it!", 404);
+            throw new AppError("This comment doesn't exist!", 404);
         }
+        if (comment.userId.toString() !== userId) {
+            throw new AppError(`You don't have permission to ${action} this comment!`, 403);
+        }
+        return comment;
     }
     async createComment(userId: string, postId: string, body: unknown) {
         const { content } = validateBody(createCommentSchema, body);
@@ -60,14 +64,27 @@ export class CommentsService {
         return comment;
     }
     async deleteComment(commentId: string, postId: string, userId: string) {
-        const user = await this.requireUserById(userId);
-        const post = await this.requirePostById(postId);
-        const comment = await this.requireCommentById(commentId, postId, userId);
-        const deleted  = await  this.commentsRepository.deleteComment(commentId, postId, userId);
-        if(!deleted){
-            throw new AppError("This Comment doesn't deleted",401)
+        await this.requireUserById(userId);
+        await this.requirePostById(postId);
+        await this.requireCommentById(commentId, postId, userId, "delete");
+        const deleted = await this.commentsRepository.deleteComment(commentId, postId, userId);
+        if (!deleted) {
+            throw new AppError("This comment doesn't exist!", 404);
         }
         await this.postsRepository.incrementCommentsCount(postId, -1);
-         return deleted;
+        return deleted;
     }
+    async updateComment(userId: string, postId: string, commentId: string, body: unknown) {
+        const { content } = validateBody(updateCommentSchema, body);
+        await this.requireUserById(userId);
+        await this.requirePostById(postId);
+        await this.requireCommentById(commentId, postId, userId, "update");
+
+        const updatedComment = await this.commentsRepository.updateComment(commentId, postId, userId, { content });
+        if (!updatedComment) {
+            throw new AppError("This comment doesn't exist!", 404);
+        }
+        return updatedComment;
+    }
+
 }

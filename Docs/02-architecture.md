@@ -15,7 +15,7 @@ graph TD
     subgraph Presentation_Tier ["2. Presentation & HTTP Tier"]
         Server["HTTP Server (server.ts)"] --> App["Express Application (app.ts)"]
         App --> Middleware["Middleware Pipeline (JSON parser, CORS, etc.)"]
-        Middleware --> Router["Router (routes.ts -> route.ts)"]
+        Middleware --> Router["Router (routes.ts -> Posts.Users.auth.router.ts)"]
         Router --> Controller["Controller (auth.controller.ts)"]
     end
 
@@ -46,7 +46,7 @@ graph TD
 ## 2. Deep Dive: Layer-by-Layer Responsibilities
 
 ### 1. Presentation & HTTP Layer (Controllers & Routers)
-- **Files**: `src/app/auth/router/route.ts`, `src/app/auth/controller/auth.controller.ts`.
+- **Files**: `../src/app/auth/router/auth.router.ts`, `src/app/auth/controller/auth.controller.ts`.
 - **Role**: 
   - Translates network protocols (HTTP) into internal application method calls.
   - Parses parameters from `req.body`, `req.params`, `req.query`, and `req.headers`.
@@ -84,7 +84,7 @@ graph TD
     - **Auditing**: Automatically manages `createdAt` and `updatedAt` timestamps.
 
 ### 5. Infrastructure & Drivers Layer (`src/pkg/` & `src/lib/`)
-- **Files**: `src/pkg/cache/`, `src/pkg/email/`, `src/pkg/logger/`, `src/pkg/fileValidation/`.
+- **Files**: `src/pkg/cache/`, `../src/pkg/Notifications`, `src/pkg/logger/`, `src/pkg/fileValidation/`.
 - **Role**:
   - Provides reusable technical capabilities that have zero knowledge of "Social Media" or "User" concepts.
   - Adheres to the **Dependency Inversion Principle (DIP)**:
