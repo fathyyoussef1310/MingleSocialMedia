@@ -8,7 +8,7 @@ const commentSchema = new Schema<IComments>({
     author: { type: String, required: true, trim: true },
     postId: { type: Schema.Types.ObjectId, ref: "Post", required: true },
     userId:{type: Schema.Types.ObjectId, ref: "User", required: true},
-    createdAt: { type: Date, default: Date.now }
+        createdAt: { type: Date, default: Date.now }
 });
 
 export const Comment = model<IComments>("Comment", commentSchema);
