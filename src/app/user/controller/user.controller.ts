@@ -81,19 +81,19 @@ export class UserController {
         }
     };
 
-    // acceptFriendRequest: RequestHandler = async (req, res, next) => {
-    //     try {
-    //         const userId = this.requireAuthUserId(req);
-    //         const requestId = this.requireParam(req, "requestId", "Request ID");
-    //         await this.userService.acceptFriendRequest(userId, requestId);
-    //         res.status(200).json({
-    //             success: true,
-    //             message: "Friend request accepted successfully",
-    //         });
-    //     } catch (e) {
-    //         next(e);
-    //     }
-    // };
+    acceptFriendRequest: RequestHandler = async (req, res, next) => {
+        try {
+            const userId = this.requireAuthUserId(req);
+            const requestId = this.requireParam(req, "requestId", "Request ID");
+            await this.userService.acceptFriendRequest(userId, requestId);
+            res.status(200).json({
+                success: true,
+                message: "Friend request accepted successfully",
+            });
+        } catch (e) {
+            next(e);
+        }
+    };
 
     // rejectOrCancelFriendRequest: RequestHandler = async (req, res, next) => {
     //     try {

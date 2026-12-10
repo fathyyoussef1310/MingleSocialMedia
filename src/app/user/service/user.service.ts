@@ -8,12 +8,14 @@ import { Tokens } from "../../../lib/di/tokens";
 import { S3CloudProvider } from "../../../pkg/cloud/s3.cloud";
 import { isValidObjectId } from "mongoose";
 import { AuthRepository } from "../../auth/repository/auth.repository";
+import RedisCacheProvider from "../../../pkg/cache/redis";
 
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 @injectable()
 export class UserService {
     constructor(
+        @inject(Tokens.CacheProvider) private readonly  cacheProvider:RedisCacheProvider,
         @inject(Tokens.AuthRepository) private readonly authRepo:AuthRepository,
         @inject(Tokens.UserRepository) private readonly userRepo: UserRepository,
         @inject(Tokens.CloudProvider) private readonly cloudProvider: S3CloudProvider,
@@ -21,7 +23,7 @@ export class UserService {
         @inject(Tokens.FriendListRepository) private readonly friendListRepo: FriendListRepository,
         @inject(Tokens.BlockListRepository) private readonly blockListRepo: BlockListRepository,
     ) {}
-    //// this from AntiGravity and from what i undersatnd we can call it ((Aith Guard)) who validate params from any differnt requests
+    //// this from AntiGravity and from what i undersatnd we can call it ((Aith Guard)) who validate params id Types from any differnt requests
     private ensureValidId(id: string, label: string) {
         if (!isValidObjectId(id)) {
             throw new AppError(`Invalid ${label}`, 400);
@@ -56,6 +58,11 @@ export class UserService {
     }
 
     private async areAlreadyFriends(userId: string, friendId: string) {
+        const key = `friends:${userId}`;
+        const isFriend = await this.cacheProvider.sIsMember(key , friendId)
+        if (isFriend){
+            throw new AppError("You are already friends" , 409 )
+        }
         this.ensureValidId(userId, "user ID");
         this.ensureValidId(friendId, "friend ID");
         const isFriends = await this.friendListRepo.areFriends(userId, friendId);
@@ -111,11 +118,21 @@ export class UserService {
     await this.isblockedUser(userId, friendId);
     await this.friendRequestExist(userId, friendId);
     await this.areAlreadyFriends(userId, friendId);
-
-    return this.friendRequestRepo.createRequest(userId, friendId);
+    return this.friendRequestRepo.createRequest(userId, friendId); 
 }
 
-    async acceptFriendRequest(userId: string, requestId: string) {}
+    async acceptFriendRequest(userId: string, requestId:string) {
+        const friendRequest = await this.getFriendRequestById(requestId);
+        const senderId = friendRequest.senderId.toString();
+        await this.userExist(senderId, "sender ID");
+        await this.isblockedUser(userId, senderId);
+        await this.areAlreadyFriends(userId, senderId);        
+        await Promise.all([
+            this.friendListRepo.addFriend(userId, senderId),
+            this.friendListRepo.addFriend(senderId, userId),
+            this.friendRequestRepo.deleteById(requestId),
+        ]);
+    }
 
     async rejectOrCancelFriendRequest(userId: string, requestId: string) {}
 }

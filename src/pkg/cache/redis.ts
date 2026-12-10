@@ -1,5 +1,6 @@
-import Redis from "ioredis";
+import Redis, {Result} from "ioredis";
 import { ICacheProvider } from "./cacheInterface";
+import * as console from "node:console";
 export class RedisCacheProvider implements ICacheProvider {
     client: Redis;
     constructor(config: { host: string; port: string | number; user?: any; password?: any }) {
@@ -25,6 +26,22 @@ export class RedisCacheProvider implements ICacheProvider {
     }
     del(key: string): Promise<number> {
         return this.client.del(key);
+    }
+
+    sAdd(key: string, value: string): Result<number, { type: "default"; mapping: "resp2" }> {
+        return this.client.sadd(key , value);
+    }
+
+    sIsMember(key: string , value:string): Promise<number> {
+        return this.client.sismember(key , value ) ;
+    }
+
+    sRem(key: string): Promise<number> {
+        return this.client.srem(key);
+    }
+
+    sMembers(key: string): Promise<string[]> {
+        return this.client.smembers(key);
     }
 }
 

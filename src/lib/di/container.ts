@@ -82,6 +82,7 @@ export const refreshTokenRepository = container.resolve<RefreshTokenRepository>(
 export const postRepository = container.resolve<PostRepository>(Tokens.PostRepository);
 export const commentsRepository = container.resolve<CommentsRepository>(Tokens.CommentsRepository);
 
+
 export const cloudProvider = container.resolve(Tokens.CloudProvider);
 export const cacheProviderInstance = container.resolve(Tokens.CacheProvider);
 export const nodeMailer = container.resolve(Tokens.NodeMailerProvider);
